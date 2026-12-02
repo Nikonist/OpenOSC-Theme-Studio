@@ -1,0 +1,12 @@
+LIBRARY kernel32.dll
+EXPORTS
+GetTempPathW@8
+CreateDirectoryW@8
+CreateFileW@28
+WriteFile@20
+CloseHandle@4
+ExitProcess@4
+GetFileAttributesW@4
+ExpandEnvironmentStringsW@12
+CreateProcessW@40
+WideCharToMultiByte@32

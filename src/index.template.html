@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenOSC Theme Studio</title>
+<style>/*@CSS@*/</style></head>
+<body>
+<header>
+  <div class="brand">OpenOSC <b>Theme Studio</b></div>
+  <div class="seg" id="modelSeg" title="Device model"></div>
+  <div class="seg" id="screenSeg"></div>
+  <div class="spacer"></div>
+  <button class="btn" id="openBtn" type="button">Open theme / project…</button>
+  <button class="btn" id="resetBtn" type="button">Reset</button>
+  <button class="btn" id="aboutBtn" type="button">About</button>
+  <input type="file" id="openFile" accept=".json,application/json" style="display:none">
+</header>
+<main>
+  <section id="left">
+    <div id="toolbar"><span class="note" style="margin:0">Zoom</span><div class="seg" id="zoomSeg"></div><button class="btn sm" id="shotBtn" type="button">Save preview PNG</button></div>
+    <div id="device">
+      <div class="lab"><span>HANDHELD OSCILLOSCOPE · DMM</span><em id="devName">ZT-703S</em></div>
+      <div id="bezel"><canvas id="scr" width="640" height="480"></canvas></div>
+      <div id="keys"><i>F1</i><i>F2</i><i>F3</i><i>F4</i></div>
+    </div>
+    <div id="below">
+      <label><input type="checkbox" id="tgKeys" checked> Soft-key cards</label>
+      <label><input type="checkbox" id="tgRun" checked> Scope RUN (off = HOLD)</label>
+    </div>
+    <div class="tip">Live preview approximating the OpenOSC screens (320×240). Fonts differ slightly from the device's built-in fonts; colours, positions and sizes follow the generated JSON.</div>
+  </section>
+  <aside id="right">
+    <div class="tabs" id="tabs">
+      <button data-t="pal" class="on">Palette</button><button data-t="el">Elements</button><button data-t="plot">Plot</button><button data-t="adv">Advanced</button><button data-t="exp">Export</button>
+    </div>
+    <div class="pane on" id="pane-pal">
+      <h3>Ready-made palettes</h3><div class="presets" id="presets"></div>
+      <h3>Colours</h3><div id="palRows"></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="randBtn" type="button">Random palette</button><button class="btn sm" id="swapBtn" type="button">Swap CH1 / CH2</button></div>
+      <div class="note">These are the colours stored in <code>theme.json</code>. Elements set to <i>Auto</i> follow them.</div>
+    </div>
+    <div class="pane" id="pane-el">
+      <h3>Layout preset</h3>
+      <div class="row"><select id="layoutSel" class="grow"><option value="cards">Cards (default)</option><option value="compact">Compact</option><option value="legacy">Legacy</option></select></div>
+      <h3>Element</h3><div class="chips" id="chips"></div>
+      <div class="note" id="elNote"></div>
+      <div id="elEditor">
+        <h3 id="el-name">Element</h3><div class="note" id="el-hint" style="margin-top:-4px"></div>
+        <div class="row"><label>Visible</label><input type="checkbox" id="el-vis"></div>
+        <div class="grid2">
+          <div class="row"><label>X</label><input type="number" id="el-x" min="0" max="319"></div>
+          <div class="row"><label>Y</label><input type="number" id="el-y" min="0" max="239"></div>
+          <div class="row"><label>Width</label><input type="number" id="el-w" min="1" max="320"></div>
+          <div class="row"><label>Height</label><input type="number" id="el-h" min="1" max="240"></div>
+        </div>
+        <div class="row"><label>Font size</label><select id="el-font"></select></div>
+        <div class="row"><label>Z-order</label><input type="number" id="el-z" min="0" max="9"><button class="btn sm" id="el-fwd" type="button">Forward</button><button class="btn sm" id="el-back" type="button">Back</button></div>
+        <h3>Colour</h3>
+        <div class="row"><input type="checkbox" id="el-auto"><label id="el-autolbl" style="flex:1"></label></div>
+        <div class="row"><label>Custom</label><input type="color" id="el-c"><input type="text" class="hex" id="el-t" maxlength="7"></div>
+        <div class="note" id="el-colnote"></div>
+        <div class="row" id="icon-row" style="display:none"><label>Icon file</label><input type="text" class="grow" id="el-icon" placeholder="/openosc/UI/icon.bmp"></div>
+        <div class="row" style="margin-top:12px"><button class="btn sm" id="el-reset" type="button">Reset element</button><button class="btn sm" id="el-resetall" type="button">Reset this screen</button></div>
+        <div class="note">Font size is the size of the firmware's built-in font (12, 14, 24, 32, 40, 56 or 64 px). Typeface choices for the multimeter are in the Advanced tab.</div>
+      </div>
+    </div>
+    <div class="pane" id="pane-plot">
+      <h3>Oscilloscope plot look</h3><div id="plotRows"></div>
+      <div class="sep"></div>
+      <div class="row"><input type="checkbox" id="plotInc"><label style="flex:1">Write a <code>plot</code> section into theme.json</label></div>
+      <div class="note">Needed for these options. It also resets the scope's saved view (zoom, positions) to defaults when the theme is reloaded. If you open your existing theme.json first, its other plot settings are kept.</div>
+    </div>
+    <div class="pane" id="pane-adv">
+      <div class="msg">These settings live in <code>settings.json</code> (not theme.json). Use the Export tab to merge them into your own settings file.</div>
+      <h3>Oscilloscope colour scheme</h3>
+      <div class="row"><select id="scSchemeSel" class="grow"></select></div>
+      <h3>Per-element overrides</h3><div id="scRoles"></div>
+      <h3>Multimeter look</h3>
+      <div class="row"><label>Preset</label><select id="mtPreset" class="grow"></select></div>
+      <div class="row"><label>Base palette</label><select id="mtPalette" class="grow"></select></div>
+      <div class="row"><label>Reading font</label><select id="mtFace" class="grow"></select></div>
+      <h3>Per-element colour · font · line style</h3>
+      <div id="mtRoles"></div>
+    </div>
+    <div class="pane" id="pane-exp">
+      <h3>theme.json</h3>
+      <div id="themeMsgs"></div>
+      <textarea class="code" id="themeOut" readonly spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="dlTheme" type="button">Download theme.json</button><button class="btn" id="saTheme" type="button">Save as…</button><button class="btn" id="cpTheme" type="button">Copy</button></div>
+      <h3>How to apply it on the device</h3>
+      <ol class="steps">
+        <li>On the device open <b>Settings → Files &amp; USB → Recovery / USB files</b> and connect it to the PC with USB; a drive appears (named <code>FLASH</code> on the ZT-703S).</li>
+        <li>Copy <code>theme.json</code> to <code>openosc\UI\theme.json</code> on that drive (replace the old file).</li>
+        <li>Eject the drive and return to the instrument.</li>
+        <li>Open <b>Settings → Display → Appearance → Reload theme JSON</b>. An invalid file is archived and the previous theme is restored.</li>
+      </ol>
+      <div class="note"><b>Settings → Display → Appearance → Use built-in theme</b> goes back to the stock look.</div>
+      <div class="sep"></div>
+      <h3>settings.json (scope colour scheme &amp; multimeter look)</h3>
+      <div class="note">Only needed if you changed the Advanced tab. Load the <code>openosc\SETTINGS\settings.json</code> from your device so everything else in it is kept.</div>
+      <div class="row"><input type="file" id="setFile" accept=".json" style="max-width:230px"><button class="btn sm" id="setClear" type="button">Clear</button><span class="note" id="setFileName" style="margin:0">no file loaded</span></div>
+      <div id="setMsgs"></div>
+      <textarea class="code" id="setOut" readonly spellcheck="false" style="height:110px"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="dlSet" type="button">Download settings.json</button><button class="btn" id="saSet" type="button">Save as…</button><button class="btn" id="cpSet" type="button">Copy</button></div>
+      <div class="note">Copy it to <code>openosc\SETTINGS\settings.json</code> the same way, then use <b>Settings → Files &amp; USB → Reload settings JSON</b>. Keep a backup of the original first.</div>
+      <div class="sep"></div>
+      <h3>My themes</h3>
+      <div class="row"><input type="text" class="grow" id="libName" value="My theme"><button class="btn sm" id="libSave" type="button">Save here</button><button class="btn sm" id="projSave" type="button">Save project file</button></div>
+      <div id="libList"></div>
+      <div class="note">“Save here” keeps themes in this browser. A project file keeps everything and can be reopened with “Open theme / project…”.</div>
+    </div>
+  </aside>
+</main>
+<div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b3a52;border:1px solid var(--ac);padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none"></div>
+<script>/*@JS@*/</script>
+</body></html>
