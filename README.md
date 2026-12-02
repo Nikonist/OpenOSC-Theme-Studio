@@ -2,8 +2,6 @@ OpenOSC Theme Studio v1.0  — native standalone desktop app
 By Nikonist
 ================================================================================
 
-REAL Windows EXE (Python + tkinter + Pillow). No browser / WebView.
-
 BUILD THE EXE (Windows PC)
   1. Install Python 3.10+ from https://www.python.org/downloads/  (Add to PATH)
   2. Open the "source" folder
